@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onee Yekeh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE personal and plain: a story told on a whiteboard, one idea per scroll
+   IDEA an Excalidraw sketch: hand-drawn boxes and arrows that draw themselves as you scroll
+   PICTURE each chapter is one centered diagram that grows, splits and links up into a flow chart
+   COLOUR plain white, ink #1e1e1e, light solid Excalidraw tints so text stays easy to read
+   TYPE Kalam for titles (the hand), Inter for every explanation (the reading)
+   LAYOUT everything centered on one axis; one sticky board per chapter; phones stack and show the whole diagram */
+:root{color-scheme:light;--bg:#fff;--ink:#1e1e1e;--soft:#495057;--faint:#868e96;--blue:#1971c2;--red:#e03131}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:400 16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover,a:focus-visible{color:var(--red)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px dashed var(--blue);outline-offset:4px}
+.hand{font-family:Kalam,"Comic Sans MS","Segoe Print",cursive}
+
+.ch{position:relative}
+.stage{position:sticky;top:0;min-height:100svh;display:flex;align-items:center;padding:32px max(5vw,16px)}
+.inner{width:100%;max-width:1080px;margin:0 auto;text-align:center}
+.ch.flat{height:auto!important}
+.ch.flat .stage{position:relative;min-height:0;padding-block:64px}
+.ch.flat .bigbox{display:none}
+h1{margin:0;font-weight:400}
+h2{font:700 clamp(30px,4vw,44px)/1.1 Kalam,cursive;margin:0 0 40px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 auto 40px;max-width:62ch}
+.board{position:relative}
+.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+.wires text{font:400 15px Kalam,cursive;fill:var(--soft);paint-order:stroke;stroke:#fff;stroke-width:6px}
+
+.sk{position:relative;padding:14px 20px;pointer-events:none;text-align:center}
+.sk.on{pointer-events:auto}
+.sk>svg.ink{position:absolute;left:-8px;top:-8px;overflow:visible;pointer-events:none;z-index:0}
+.sk>:not(svg){position:relative;z-index:1;opacity:0;transition:opacity .35s .25s}
+.sk.on>:not(svg){opacity:1}
+.ink path,.wires path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s ease-in-out}
+.on>.ink path,.wires .on path{stroke-dashoffset:0}
+.ink .fl{opacity:0;transition:opacity .45s .2s}
+.on>.ink .fl{opacity:1}
+.ink .dash{stroke-dasharray:7 6;stroke-dashoffset:0;opacity:0;transition:opacity .4s}
+.on>.ink .dash{opacity:1}
+.wires>g{opacity:0;transition:opacity .2s}
+.wires>g.on{opacity:1}
+.t{font:700 21px/1.2 Kalam,cursive;display:block}
+.d{color:var(--soft);font-size:15px;line-height:1.45;display:block;margin-top:4px}
+.big .t{font-size:clamp(24px,3vw,30px)}
+
+.hero .inner{display:grid;justify-items:center}
+.role{padding:16px 28px}
+.role .t{font-size:clamp(22px,2.6vw,28px)}
+.ch.hero.flat .stage{min-height:76svh}
+.pills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;width:100%;max-width:960px;margin-top:64px}
+.pills .sk{padding:12px 8px;display:grid;place-items:center;text-decoration:none;color:var(--ink);cursor:pointer}
+.pills .sk:hover .t,.pills .sk:focus-visible .t{color:var(--red)}
+.prev{margin-top:44px;max-width:620px}
+.cue{margin-top:36px;color:var(--faint);font:400 17px Kalam,cursive}
+
+.mgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,420px);justify-content:center;gap:24px 110px;align-items:center}
+.stack{display:grid;gap:14px}
+.card{background:none;border:0;cursor:pointer;width:100%;padding:12px 34px}
+.card::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-55%);font:700 24px Kalam,cursive;opacity:0;transition:opacity .2s;z-index:1}
+.card.on.focus::after{opacity:1}
+.card.on:not(.focus)>.ink .fl{opacity:.3}
+.notes{display:grid}
+.detail{grid-area:1/1;align-self:center;padding:22px 28px}
+.detail .t{font-size:26px;text-align:center}
+.detail{text-align:left}
+.rows{list-style:none;margin:12px 0 0;padding:0}
+.rows li{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-top:1px dashed #ced4da;font-size:16px;line-height:1.45}
+.rows li::before{content:"›";font:700 20px/1 Kalam,cursive;flex:none}
+.rows a{font-weight:500}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 32px}
+.rgrid .hubr{grid-column:1/4;justify-self:center;max-width:560px;padding:20px 30px}
+.rgrid a.sk{text-decoration:none;color:var(--ink)}
+.rgrid .more{grid-row:4;grid-column:1/4;justify-self:center;padding:12px 32px}
+.rgrid .more .d{margin:0 0 2px}
+.rgrid .art{grid-row:2}
+.rgrid .art.r3{grid-row:3}
+.rgrid .c1{grid-column:1}.rgrid .c2{grid-column:2}.rgrid .c3{grid-column:3}
+.rgrid a.sk .t{color:var(--blue)}
+.rgrid a.sk:hover .t,.rgrid a.sk:focus-visible .t{color:var(--red)}
+
+.pgrid{display:grid}
+.pgrid>.pl,.pgrid>.pi{grid-area:1/1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.pgrid>.pl{align-self:center;pointer-events:none}
+.pgrid .lk{text-decoration:none;color:var(--ink);padding:16px 10px}
+.pgrid .lk .t{color:var(--blue)}
+.pgrid .lk:hover .t,.pgrid .lk:focus-visible .t{color:var(--red)}
+.pgrid .imp{align-self:stretch;padding:18px 16px 14px;display:flex;flex-direction:column;align-items:center}
+.imp .t b{color:var(--red);font-weight:700}
+.imp .d{max-width:24ch}
+.pgrid .imp:not([data-chart]){justify-content:center}
+.chart{width:100%;height:124px;margin-top:auto;padding-top:10px}
+.chart svg{display:block;margin:0 auto;overflow:visible}
+.chart text{font:700 15px Kalam,cursive;fill:var(--ink)}
+.chart text.lb{font:400 12px Inter,sans-serif;fill:var(--soft)}
+.chart path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s .35s ease-in-out}
+.on>.chart path{stroke-dashoffset:0}
+.chart .fl{stroke-dasharray:none;opacity:0;transition:opacity .5s .6s}
+.on>.chart .fl{opacity:1}
+.chart .bar{transform:scaleY(0);transform-origin:bottom;transform-box:fill-box;transition:transform .8s .45s cubic-bezier(.3,.7,.3,1)}
+.on>.chart .bar{transform:none}
+.ch.flat .pgrid{row-gap:24px}.ch.flat .pgrid>.pi{grid-area:2/1}
+.metric .t{font-size:clamp(26px,3vw,34px);color:var(--red)}
+
+.agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px 32px}
+.agrid .spoke{grid-row:1}
+.agrid .wide{grid-row:2;grid-column:1/4;padding:20px}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 24px}
+.kgrid .khub{grid-column:1/5;justify-self:center;padding:18px 30px}
+.kgrid .kf{padding:12px 6px}
+.kgrid .kwide{grid-column:1/5;justify-self:center;max-width:640px;padding:18px 28px}
+
+.egrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 40px;align-items:stretch}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 100px;align-items:stretch}
+.bgrid .sk{padding:18px 20px}
+.posts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:10px;font-size:15px;font-weight:500}
+.posts a{padding:4px 0}
+.egrid .sk,.rgrid .art{display:flex;flex-direction:column;align-items:center;padding:18px 20px 14px}
+.egrid .sk>.t,.rgrid .art>.t{flex:1;display:flex;align-items:center;justify-content:center}
+.egrid .posts,.rgrid .art .posts{margin-top:auto;padding-top:12px}
+.role2{display:block;font:500 14px/1.4 Inter,sans-serif;color:var(--ink);margin-top:4px}
+
+.end .inner{display:grid;justify-items:center}
+.end .links{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:center;margin-top:28px;font-weight:500}
+.end .links a{padding:10px 0}
+.end small{display:block;color:var(--faint);font-size:13px;margin-top:40px}
+
+.dots{position:fixed;right:20px;top:50%;transform:translateY(-50%);display:grid;gap:2px;z-index:9}
+.dots a{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:30px;text-decoration:none;color:var(--soft);font-size:13px}
+.dots span{opacity:0;transition:opacity .2s;background:#fff;padding:0 4px}
+.dots a:hover span,.dots a:focus-visible span{opacity:1}
+.dots i{width:10px;height:10px;border:1.5px solid var(--ink);border-radius:50%;flex:none}
+.dots a.act i{background:var(--ink)}
+
+.norough .sk{border:1.5px solid var(--ink);border-radius:12px;margin:2px}
+.norough .sk[data-fill=blue]{background:#d0ebff}.norough .sk[data-fill=green]{background:#d3f9d8}.norough .sk[data-fill=yellow]{background:#fff3bf}.norough .sk[data-fill=violet]{background:#e5dbff}.norough .sk[data-fill=red]{background:#ffe3e3}
+@media(max-width:1100px){.dots{display:none}}
+@media(max-width:1240px){.pgrid{max-width:640px;margin:0 auto}.pgrid>.pl,.pgrid>.pi{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}.chart{height:112px}}
+@media(max-width:760px){
+  .mgrid{grid-template-columns:minmax(0,1fr);gap:22px}
+  .stack{gap:8px}.card{padding:8px 30px}.card .t{font-size:19px}.card .d{margin-top:0}
+  .detail{padding:16px 18px}.detail .t{font-size:22px}
+  .pgrid{max-width:420px;row-gap:14px}.pgrid>.pl,.pgrid>.pi{grid-template-columns:minmax(0,1fr);gap:14px}
+  .pgrid .lk .t{font-size:19px}
+  .egrid,.bgrid{grid-template-columns:minmax(0,1fr);gap:44px}
+  .egrid{gap:18px}
+  .rgrid{grid-template-columns:minmax(0,1fr);gap:14px}.rgrid .hubr,.rgrid .art,.rgrid .art.r3,.rgrid .more{grid-column:1;grid-row:auto}
+  .agrid{gap:40px 10px}.agrid .spoke{padding:10px 4px}
+  .kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kgrid .khub,.kgrid .kwide{grid-column:1/3}
+  .pills .sk:last-child{grid-column:1/3}
+  .pills{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:36px;gap:14px}
+}
+</style>
+</head>
+<body>
+
+<nav class="dots" aria-label="Chapters">
+  <a href="#hi"><span>Hello</span><i></i></a>
+  <a href="#models"><span>Models</span><i></i></a>
+  <a href="#research"><span>Research</span><i></i></a>
+  <a href="#platform"><span>Developer experience</span><i></i></a>
+  <a href="#partners"><span>Distribution</span><i></i></a>
+  <a href="#enterprise"><span>Enterprise</span><i></i></a>
+  <a href="#earlier"><span>Also at HeyGen</span><i></i></a>
+  <a href="#before"><span>Before HeyGen</span><i></i></a>
+</nav>
+
+<section class="ch hero flat" id="hi">
+  <div class="stage"><div class="inner board" id="b-hero">
+    <h1 class="sk role" id="h-role" data-fill="yellow" data-s="1"><span class="t">Hi, I'm Onee, technical product manager at HeyGen.</span></h1>
+    <nav class="pills" aria-label="Sections">
+      <a class="sk" id="h-p1" data-fill="blue" data-s="2" href="#models"><span class="t">Models</span></a>
+      <a class="sk" id="h-p2" data-fill="green" data-s="2" href="#research"><span class="t">/research</span></a>
+      <a class="sk" id="h-p3" data-fill="violet" data-s="2" href="#platform"><span class="t">API platform</span></a>
+      <a class="sk" id="h-p4" data-fill="red" data-s="2" href="#partners"><span class="t">Distribution</span></a>
+      <a class="sk" id="h-p5" data-fill="yellow" data-s="2" href="#enterprise"><span class="t">Enterprise</span></a>
+    </nav>
+  </div></div>
+</section>
+
+<section class="ch" id="models" data-steps="5">
+  <div class="stage"><div class="inner">
+    <h2>The latest models we shipped at HeyGen</h2>
+    <div class="board mgrid" id="b-models">
+      <div class="stack" id="stack"></div>
+      <div class="notes" id="notes"></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="ch" id="research" data-steps="3">
+  <div class="stage"><div class="inner">
+    <div class="board rgrid" id="b-res">
+      <div class="sk hubr big" id="q-hub" data-fill="yellow" data-s="1"><span class="t">I own the external publication of HeyGen's research</span></div>
+      <div class="sk art c1" id="q-1" data-fill="blue" data-s="2"><span class="t">Bringing Avatar IV to TPUs</span><span class="posts"><a href="https://www.heygen.com/research/heygen-x-google-cloud-bringing-avatar-iv-to-tpus">Published by HeyGen ↗</a><a href="https://developers.googleblog.com/en/heygen-x-google-cloud-bringing-avatar-iv-to-tpus/">Published by Google ↗</a></span></div>
+      <div class="sk art c2" id="q-2" data-fill="blue" data-s="2"><span class="t">How Temporal powers workflows at HeyGen</span><span class="posts"><a href="https://www.heygen.com/research/how-temporal-powers-workflows-at-heygen">Published by HeyGen ↗</a><a href="https://temporal.io/blog/how-temporal-powers-workflows-at-heygen">Published by Temporal ↗</a></span></div>
+      <div class="sk art c3" id="q-3" data-fill="blue" data-s="2"><span class="t">Autonomous launch videos with HeyGen and Stripe Projects</span><span class="posts"><a href="https://www.heygen.com/research/stripe-projects">Published by HeyGen ↗</a></span></div>
+      <div class="sk art c1 r3" id="q-4" data-fill="green" data-s="3"><span class="t">HeyGen Decision 1: fast, calibrated judgments</span><span class="posts"><a href="https://www.heygen.com/research/heygen-decision-1">Published by HeyGen ↗</a></span></div>
+      <div class="sk art c2 r3" id="q-5" data-fill="green" data-s="3"><span class="t">HeyGen Avatar 6</span><span class="posts"><a href="https://www.heygen.com/research/avatar-6-model">Published by HeyGen ↗</a></span></div>
+      <div class="sk art c3 r3" id="q-6" data-fill="green" data-s="3"><span class="t">How a video company built the #1 voice model</span><span class="posts"><a href="https://www.heygen.com/research/how-a-video-company-built-the-no-1-voice-model">Published by HeyGen ↗</a></span></div>
+      <a class="sk more" id="q-more" data-fill="blue" data-s="3" href="https://www.heygen.com/research"><span class="d">More on</span><span class="t">heygen.com/research ↗</span></a>
+    </div>
+  </div></div>
+</section>
+
+<section class="ch" id="platform" data-steps="2">
+  <div class="stage"><div class="inner">
+    <h2>Rebuilt the developer experience</h2>
+    <div class="board pgrid" id="b-plat">
+      <div class="pl">
+      <a class="sk lk" id="p-s1" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://platform.heygen.com/"><span class="t">platform.heygen.com ↗</span></a>
+      <a class="sk lk" id="p-s2" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://developers.heygen.com/"><span class="t">developers.heygen.com ↗</span></a>
+      <a class="sk lk" id="p-s3" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://developers.heygen.com/docs/mcp/overview"><span class="t">HeyGen MCP ↗</span></a>
+      <a class="sk lk" id="p-s4" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://developers.heygen.com/docs/cli"><span class="t">HeyGen CLI ↗</span></a>
+      </div>
+      <div class="pi">
+      <div class="sk imp" id="p-i1" data-fill="green" data-s="2" data-chart="hs" data-vals="1,1.04,1.1,1.2,1.38,1.7,2.3,3.3,5" data-ends="1x,5x" data-labels="Start,9 months later"><span class="t"><b>5x</b> API ARR</span><span class="d">in 9 months</span><div class="chart" aria-hidden="true"></div></div>
+      <div class="sk imp" id="p-i2" data-fill="green" data-s="2" data-chart="hs" data-vals="1,1.03,1.07,1.13,1.24,1.42,1.75,2.25,3" data-ends="1x,3x" data-labels="Before,After"><span class="t"><b>3x</b> active developers</span><span class="d">building on the API</span><div class="chart" aria-hidden="true"></div></div>
+      <div class="sk imp" id="p-i3" data-fill="green" data-s="2" data-chart="mig" data-from="inconsistent,|hard to scale" data-to="consistent,|documented,|future-proof"><span class="t"><b>50M+</b> requests a day migrated</span><span class="d">to v3 in 6 months, with no breaking changes</span><div class="chart" aria-hidden="true"></div></div>
+      <div class="sk imp" id="p-i4" data-fill="green" data-s="2" data-chart="hs" data-vals="0,0.02,0.05,0.09,0.15,0.24,0.38,0.62,1" data-ends="0,200k+" data-labels="Launch,Now"><span class="t"><b>0 → 200k+</b> MCP videos a week</span><span class="d">made through HeyGen MCP</span><div class="chart" aria-hidden="true"></div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="ch" id="partners" data-steps="2">
+  <div class="stage"><div class="inner">
+    <div class="board agrid" id="b-part">
+      <div class="sk spoke" id="a-1" data-fill="blue" data-s="1"><span class="t">Resellers</span></div>
+      <div class="sk spoke" id="a-2" data-fill="green" data-s="1"><span class="t">ISVs</span></div>
+      <div class="sk spoke" id="a-3" data-fill="violet" data-s="1"><span class="t">Enterprises</span></div>
+      <div class="sk wide big" id="a-n" data-fill="yellow" data-s="2"><span class="t">I own taking HeyGen models out into the world, to maximize distribution</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="ch" id="enterprise" data-steps="3">
+  <div class="stage"><div class="inner">
+    <div class="board kgrid" id="b-ent">
+      <div class="sk khub big" id="k-hub" data-fill="yellow" data-s="1"><span class="t">I owned the enterprise product at HeyGen</span></div>
+      <div class="sk kf" id="k-1" data-fill="blue" data-s="2"><span class="t">Compliance</span></div>
+      <div class="sk kf" id="k-2" data-fill="blue" data-s="2"><span class="t">Reliability</span></div>
+      <div class="sk kf" id="k-3" data-fill="blue" data-s="2"><span class="t">Predictability</span></div>
+      <div class="sk kf" id="k-4" data-fill="blue" data-s="2"><span class="t">Scalability</span></div>
+      <div class="sk kwide" id="k-n" data-fill="green" data-s="3"><span class="t">Fortune 500 companies</span><span class="d">Showing them how to use HeyGen, and helping our forward deployed team build the best solution for each.</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="ch" id="earlier" data-steps="3">
+  <div class="stage"><div class="inner">
+    <h2>Also at HeyGen, I worked on</h2>
+    <div class="board egrid" id="b-early">
+      <div class="sk" id="e-1" data-fill="blue" data-s="1"><span class="t">Video translation precision model</span><span class="posts"><a href="https://x.com/HeyGen/status/1986115427265908925">Launch post ↗</a></span></div>
+      <div class="sk" id="e-2" data-fill="violet" data-s="2"><span class="t">AI Studio</span><span class="posts"><a href="https://x.com/HeyGen_Official/status/1930278567746654569">Launch post ↗</a><a href="https://x.com/HeyGen/status/1953821050321719300">My walkthrough ↗</a></span></div>
+      <div class="sk" id="e-3" data-fill="yellow" data-s="3"><span class="t">Product placement</span><span class="posts"><a href="https://x.com/HeyGen_Official/status/1935702900195619312">Launch post ↗</a></span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="ch" id="before" data-steps="3">
+  <div class="stage"><div class="inner">
+    <h2>Before HeyGen</h2>
+    <div class="board bgrid" id="b-before">
+      <div class="sk" id="r-1" data-fill="red" data-s="1"><span class="t">Omnicart (acq.)</span><span class="d">Online ordering for US small businesses, built end to end. Acquired by Deliver Technologies.</span></div>
+      <div class="sk" id="r-2" data-fill="blue" data-s="2"><span class="t">Hezardastan Group</span><span class="d">An online meeting app, from the group behind Cafe Bazaar, Divar and Balad.</span></div>
+      <div class="sk" id="r-3" data-fill="green" data-s="3"><span class="t">Hamrah-e Avval</span><span class="role2">Product designer</span><span class="d">An app for 40 million people, at Iran's largest telecom operator.</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="ch end flat" id="end">
+  <div class="stage"><div class="inner board" id="b-end">
+    <div class="sk big" id="z-1" data-fill="yellow" data-s="1"><span class="t">Thanks.</span><span class="d">I share the latest on <a href="https://x.com/oneeyekeh">X</a>.</span></div>
+  </div></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>
+{
+  const FILL = {blue:'#d0ebff', green:'#d3f9d8', yellow:'#fff3bf', violet:'#e5dbff', red:'#ffe3e3'};
+  const INK = '#1e1e1e', RED = '#e03131';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DOCS = 'https://developers.heygen.com/docs/models/';
+
+  const MODELS = [
+    {k:'decision', name:'HeyGen Decision 1', tag:'multimodal decisions, fast and affordable', fill:'violet', docs:'heygen-decision',
+     rows:['Most providers handle a single modality.', 'Decision 1 reads image, text, audio and video.', 'Inside HeyGen it saves massive cost and improves gross margin.', 'For users it detects unsafe content, emotion, language and more.'],
+     links:[['X post', 'https://x.com/oneeyekeh/status/2123844459045728739']]},
+    {k:'video', name:'HeyGen Video 1', tag:'T2V, I2V and R2V', fill:'blue', docs:'heygen-video',
+     rows:['The most affordable model with state-of-the-art quality.', 'Built for businesses.', 'First on OpenRouter by usage.'],
+     links:[['X post', 'https://x.com/HeyGen/status/2113325916181102761'], ['OpenRouter', 'https://openrouter.ai/heygen/heygen-video-1']]},
+    {k:'avatar', name:'HeyGen Avatar 6', tag:'lifelike presenters', fill:'yellow', docs:'avatar-6',
+     rows:['The best avatar model in the world.'],
+     links:[['X post', 'https://x.com/oneeyekeh/status/2122739450870419739']]},
+    {k:'voice', name:'HeyGen Voice 1', tag:'environment-aware TTS, STS, IVC and PVC', fill:'green', docs:'heygen-voice',
+     rows:['The best voice model in the world.', 'It understands your face.'],
+     links:[['X post', 'https://x.com/HeyGenDev/status/2121298296841155043'], ['Voice arena', 'https://artificialanalysis.ai/text-to-speech/arena']]},
+    {k:'image', name:'HeyGen Image 1', tag:'focused on preserving identity', fill:'red', docs:'heygen-image',
+     rows:['Built to bring our own costs down.', 'Then opened up to every user.']}
+  ];
+  document.getElementById('stack').innerHTML = MODELS.map((m, i) =>
+    `<button class="sk card" id="c-${m.k}" data-k="${m.k}" data-fill="${m.fill}" data-s="${i + 1}"><span class="t">${esc(m.name)}</span><span class="d">${esc(m.tag)}</span></button>`).join('');
+  document.getElementById('notes').innerHTML = MODELS.map(m => {
+    const links = [...(m.links || []), ['Docs', DOCS + m.docs]];
+    return `<div class="sk detail" id="n-${m.k}" data-m="${m.k}" data-fill="${m.fill}"><span class="t">${esc(m.name)}</span><ul class="rows">` +
+      m.rows.map(r => `<li>${esc(r)}</li>`).join('') +
+      links.map(([t, u]) => `<li><a href="${esc(u)}">${esc(t)} ↗</a></li>`).join('') + `</ul></div>`;
+  }).join('');
+
+  // wires: [from, to, step, until (0 = never), {label, wide, m}]
+  const WIRES = {
+    'b-hero': [1,2,3,4,5].map(i => ['h-role', `h-p${i}`, 2, 0, {wide:true}]),
+    'b-models': MODELS.map(m => [`c-${m.k}`, `n-${m.k}`, 1, 0, {m:m.k, wide:true}]),
+    'b-plat': [],
+    'b-res': [['q-hub','q-1',2,0,{wide:true}],['q-hub','q-2',2,0,{wide:true}],['q-hub','q-3',2,0,{wide:true}]],
+    'b-part': [['a-1','a-n',2],['a-2','a-n',2],['a-3','a-n',2]],
+    'b-ent': [1,2,3,4].map(i => ['k-hub', `k-${i}`, 2, 0, {wide:true}]),
+    'b-early': [],
+    'b-before': [['r-1','r-2',2,0,{label:'before that'}],['r-2','r-3',3,0,{label:'before that'}]]
+  };
+
+  const hasRough = typeof rough !== 'undefined';
+  if (!hasRough) document.documentElement.classList.add('norough');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  let pinned = null, hover = null;
+
+  const rr = (x, y, w, h, r) => `M${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x + r} Q${x},${y + h} ${x},${y + h - r} V${y + r} Q${x},${y} ${x + r},${y} Z`;
+  const opts = (seed, o) => Object.assign({seed, roughness:.8, bowing:.8, stroke:INK, strokeWidth:1.5, fillStyle:'solid'}, o);
+  const mark = g => g.querySelectorAll('path').forEach(p => {
+    const f = p.getAttribute('fill');
+    if (f && f !== 'none') p.classList.add('fl'); else p.setAttribute('pathLength', 1);
+  });
+
+  function drawSk(el, seed) {
+    el.querySelector(':scope>svg.ink')?.remove();
+    const shape = el.dataset.shape || 'rect';
+    if (!hasRough || shape === 'none') return;
+    const w = el.offsetWidth, h = el.offsetHeight, P = 8;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ink'); svg.setAttribute('width', w + P * 2); svg.setAttribute('height', h + P * 2);
+    const rc = rough.svg(svg), fill = FILL[el.dataset.fill];
+    let g;
+    if (shape === 'rect') g = rc.path(rr(P, P, w, h, 14), opts(seed, fill ? {fill} : {}));
+    else if (shape === 'dashed') { g = rc.path(rr(P, P, w, h, 14), opts(seed, {stroke:'#adb5bd', strokeWidth:1.3, disableMultiStroke:true})); g.querySelectorAll('path').forEach(p => p.classList.add('dash')); }
+    else if (shape === 'ellipse') g = rc.ellipse(P + w / 2, P + h / 2, w + 12, h + 16, opts(seed, fill ? {fill} : {}));
+    else if (shape === 'circle') g = rc.ellipse(P + w / 2, P + h / 2, w + 14, h + 10, opts(seed, {stroke:RED, strokeWidth:1.7}));
+    svg.appendChild(g);
+    if (shape !== 'dashed') mark(g);
+    el.prepend(svg);
+    const ch = el.querySelector(':scope>.chart');
+    if (ch) drawChart(ch, el.dataset, seed);
+  }
+
+  // small hand-drawn charts inside the impact cards
+  function drawChart(box, ds, seed) {
+    box.innerHTML = '';
+    const w = Math.min(box.clientWidth, 290), h = box.clientHeight - 10;
+    if (w < 60 || h < 40) return;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', w); svg.setAttribute('height', h);
+    const rc = rough.svg(svg), op = o => opts(seed * 7 + 300, Object.assign({roughness:.7, bowing:.6}, o));
+    const text = (x, y, t, cls) => { const e = document.createElementNS(NS, 'text'); e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('text-anchor', 'middle'); if (cls) e.setAttribute('class', cls); e.textContent = t; svg.appendChild(e); };
+    const add = (node, wrapCls) => { mark(node); if (wrapCls) { const g = document.createElementNS(NS, 'g'); g.setAttribute('class', wrapCls); g.appendChild(node); svg.appendChild(g); } else svg.appendChild(node); };
+    if (ds.chart === 'mig') {
+      // v1 and v2 feed into v3, with a short note under each side
+      const bw = 46, bh = 26, lx = w / 2 - 78, rx = w / 2 + 78 - bw, ys = [2, 36], yr = 19, ly = 82;
+      ys.forEach((y, i) => { add(rc.rectangle(lx, y, bw, bh, op({fill:'#f1f3f5'}))); text(lx + bw / 2, y + 18, `v${i + 1}`); });
+      add(rc.rectangle(rx, yr, bw, bh, op({fill:FILL.blue}))); text(rx + bw / 2, yr + 18, 'v3');
+      ys.forEach(y => {
+        const p1 = [lx + bw + 8, y + bh / 2], p2 = [rx - 8, yr + bh / 2], ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+        add(rc.line(p1[0], p1[1], p2[0], p2[1], op({})));
+        [0.45, -0.45].forEach(a => add(rc.line(p2[0], p2[1], p2[0] - 9 * Math.cos(ang + a), p2[1] - 9 * Math.sin(ang + a), op({}))));
+      });
+      (ds.from || '').split('|').forEach((t, i) => text(lx + bw / 2, ly + i * 14, t, 'lb'));
+      (ds.to || '').split('|').forEach((t, i) => text(rx + bw / 2, ly + i * 14, t, 'lb'));
+    } else {
+      // hockey stick: a row of bars, numbers only at the two ends
+      const vals = ds.vals.split(',').map(Number), ends = (ds.ends || ',').split(','), labels = (ds.labels || ',').split(',');
+      const n = vals.length, max = Math.max(...vals), base = h - 18, top = 20;
+      const bw = Math.min(22, (w - 20) / n * .68), gap = bw * .45, span = n * bw + (n - 1) * gap, x0 = (w - span) / 2;
+      vals.forEach((v, i) => {
+        const x = x0 + i * (bw + gap), bh = Math.max(3, (v / max) * (base - top)), last = i === n - 1;
+        add(rc.rectangle(x, base - bh, bw, bh, op({fill:last ? '#ffc9c9' : i === 0 ? '#e9ecef' : '#f8d7d7', roughness:.5})), 'bar');
+        svg.lastChild.style.transitionDelay = `${.4 + i * .07}s`;
+        if (i === 0 || last) text(x + bw / 2, base - bh - 6, ends[last ? 1 : 0]);
+      });
+      add(rc.line(x0 - 12, base, x0 + span + 12, base, op({})));
+      text(x0 - 4, base + 14, labels[0], 'lb'); svg.lastChild.setAttribute('text-anchor', 'start');
+      text(x0 + span + 4, base + 14, labels[1], 'lb'); svg.lastChild.setAttribute('text-anchor', 'end');
+    }
+    box.appendChild(svg);
+  }
+
+  // straight connectors: share the overlapping span when boxes line up, else run centre to centre
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function edge(a, b) {
+    const G = 9, ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
+    const hgap = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), 0), vgap = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h), 0);
+    if (vgap >= hgap) {
+      const lo = Math.max(a.x, b.x), hi = Math.min(a.x + a.w, b.x + b.w), down = by > ay;
+      let x1, x2;
+      if (hi - lo > 30) x1 = x2 = (lo + hi) / 2;
+      else { x1 = clamp(bx, a.x + 20, a.x + a.w - 20); x2 = clamp(ax, b.x + 20, b.x + b.w - 20); }
+      return {v:true, p1:[x1, down ? a.y + a.h + G : a.y - G], p2:[x2, down ? b.y - G : b.y + b.h + G]};
+    }
+    const lo = Math.max(a.y, b.y), hi = Math.min(a.y + a.h, b.y + b.h), right = bx > ax;
+    let y1, y2;
+    if (hi - lo > 24) y1 = y2 = (lo + hi) / 2;
+    else { y1 = clamp(by, a.y + 14, a.y + a.h - 14); y2 = clamp(ay, b.y + 14, b.y + b.h - 14); }
+    return {v:false, p1:[right ? a.x + a.w + G : a.x - G, y1], p2:[right ? b.x - G : b.x + b.w + G, y2]};
+  }
+
+  function drawWires(board) {
+    let svg = board.querySelector(':scope>svg.wires');
+    if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'wires'); board.appendChild(svg); }
+    svg.innerHTML = '';
+    if (!hasRough) return;
+    const B = board.getBoundingClientRect(), wide = B.width > 700, rc = rough.svg(svg);
+    const box = id => { const r = document.getElementById(id).getBoundingClientRect(); return {x:r.left - B.left, y:r.top - B.top, w:r.width, h:r.height}; };
+    (WIRES[board.id] || []).forEach(([f, t, s, u = 0, o = {}], i) => {
+      if (o.wide && !wide) return;
+      const {v, p1, p2} = edge(box(f), box(t));
+      const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy) || 1, bend = Math.min(5, len * .04);
+      const c = [(p1[0] + p2[0]) / 2 - dy / len * bend, (p1[1] + p2[1]) / 2 + dx / len * bend];
+      const g = document.createElementNS(NS, 'g');
+      const op = opts(100 + i, {strokeWidth:1.5, roughness:.6, bowing:.5});
+      g.appendChild(rc.curve([p1, c, p2], op));
+      const ang = Math.atan2(p2[1] - c[1], p2[0] - c[0]);
+      [0.45, -0.45].forEach(a => g.appendChild(rc.line(p2[0], p2[1], p2[0] - 11 * Math.cos(ang + a), p2[1] - 11 * Math.sin(ang + a), op)));
+      mark(g);
+      if (o.label) {
+        const tx = document.createElementNS(NS, 'text');
+        tx.setAttribute('x', v ? c[0] + 12 : c[0]); tx.setAttribute('y', v ? c[1] + 5 : c[1] - 12);
+        tx.setAttribute('text-anchor', v ? 'start' : 'middle'); tx.textContent = o.label; g.appendChild(tx);
+      }
+      Object.assign(g.dataset, {s, u, m:o.m || ''});
+      svg.appendChild(g);
+    });
+  }
+
+  const boards = [...document.querySelectorAll('.board')];
+  function drawAll() {
+    let seed = 1;
+    boards.forEach(b => { b.querySelectorAll('.sk').forEach(el => drawSk(el, seed++)); drawWires(b); });
+  }
+
+  const chapters = [...document.querySelectorAll('.ch[data-steps]')];
+  function fit() {
+    chapters.forEach(ch => {
+      ch.classList.remove('flat');
+      const n = +ch.dataset.steps, inner = ch.querySelector('.inner');
+      if (reduced || inner.offsetHeight > innerHeight - 40) { ch.classList.add('flat'); ch.style.height = ''; }
+      else ch.style.height = `${100 + n * 65}vh`;
+    });
+  }
+
+  const order = MODELS.map(m => m.k);
+  const lastStep = new Map();
+  function apply(board, step) {
+    lastStep.set(board, step);
+    const isModels = board.id === 'b-models';
+    const auto = step === Infinity ? 'decision' : order[Math.max(0, Math.min(step, 5) - 1)];
+    let focus = pinned || hover || auto;
+    if (isModels && step !== Infinity && order.indexOf(focus) >= step) focus = auto;
+    const shown = (s, u, m) => step >= s && (!u || step < u) && (!m || (step >= 1 && m === focus));
+    board.querySelectorAll('.sk').forEach(el => {
+      const u = step === Infinity && el.dataset.keep ? 0 : +el.dataset.u || 0;
+      el.classList.toggle('on', shown(+el.dataset.s || 1, u, el.dataset.m));
+      if (el.dataset.k) el.classList.toggle('focus', el.dataset.k === focus);
+    });
+    board.querySelectorAll('.wires>g').forEach(g => g.classList.toggle('on', shown(+g.dataset.s, +g.dataset.u, g.dataset.m)));
+  }
+
+  const stepOf = ch => {
+    if (ch.classList.contains('flat')) return Infinity;
+    const r = ch.getBoundingClientRect(), n = +ch.dataset.steps;
+    if (r.top > innerHeight * .4) return 0;
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, ch.offsetHeight - innerHeight)));
+    return Math.min(n, 1 + Math.floor(p * n));
+  };
+  const steps = new Map();
+  const dots = [...document.querySelectorAll('.dots a')];
+  function update() {
+    chapters.forEach(ch => { const s = stepOf(ch); steps.set(ch, s); apply(ch.querySelector('.board'), s); });
+    let act = 0;
+    dots.forEach((a, i) => { const t = document.querySelector(a.getAttribute('href')); if (t && t.getBoundingClientRect().top < innerHeight * .5) act = i; });
+    dots.forEach((a, i) => a.classList.toggle('act', i === act));
+  }
+
+  function reveal(board, max) {
+    if (reduced) return apply(board, Infinity);
+    let s = 0;
+    const tick = () => { apply(board, ++s); if (s < max) setTimeout(tick, 600); };
+    tick();
+  }
+  const endObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { reveal(e.target, 1); endObs.unobserve(e.target); } }), {threshold:.4});
+
+  let raf = 0;
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, {passive:true});
+  const relayout = () => { fit(); drawAll(); update(); lastStep.forEach((s, b) => { if (!b.closest('.ch[data-steps]')) apply(b, s); }); };
+  let rz = 0;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(relayout, 150); });
+
+  const stack = document.getElementById('stack'), mBoard = document.getElementById('b-models');
+  const refreshModels = () => apply(mBoard, steps.get(document.getElementById('models')) ?? Infinity);
+  stack.addEventListener('mouseover', e => { const c = e.target.closest('.card.on'); if (c) { hover = c.dataset.k; refreshModels(); } });
+  stack.addEventListener('mouseleave', () => { hover = null; refreshModels(); });
+  stack.addEventListener('focusin', e => { const c = e.target.closest('.card'); if (c) { hover = c.dataset.k; refreshModels(); } });
+  stack.addEventListener('focusout', () => { hover = null; refreshModels(); });
+  stack.addEventListener('click', e => { const c = e.target.closest('.card.on'); if (c) { pinned = pinned === c.dataset.k ? null : c.dataset.k; refreshModels(); } });
+
+  let started = false;
+  const go = () => {
+    if (started) return relayout();
+    started = true;
+    relayout();
+    reveal(document.getElementById('b-hero'), 2);
+    endObs.observe(document.getElementById('b-end'));
+  };
+  setTimeout(go, 900);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(go, go);
+}
+</script>
+</body>
+</html>
