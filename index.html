@@ -162,15 +162,20 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 .norough .sk{border:1.5px solid var(--ink);border-radius:12px;margin:2px}
 .norough .sk.tl{border:0;margin:0}
 .norough .sk:not(.on){border-color:transparent!important;background:none!important}
-.prefs{margin:0 0 56px;display:grid;justify-items:center;gap:12px}
-.prefs p{margin:0;color:var(--soft);font-size:15px}
-.prefs .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.prefs button{background:#fff;border:1.5px dashed var(--ink);border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}
-.prefs button:hover,.prefs button:focus-visible{border-style:solid}
-.prefs button[aria-pressed=true]{background:var(--ink);color:#fff;border-style:solid}
+.prefs{position:absolute;top:18px;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;padding:0 16px;font-size:13px;color:var(--faint);z-index:3}
+.prefs p{margin:0}
+.prefs .opts{display:flex;gap:6px}
+.prefs button{background:none;border:1px solid #dee2e6;border-radius:999px;padding:3px 11px;font-size:13px;color:var(--soft);cursor:pointer}
+.prefs button:hover,.prefs button:focus-visible{border-color:var(--ink);color:var(--ink)}
+.prefs button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:500}
 .still *,.still *::before,.still *::after{transition:none!important;animation:none!important}
-.simple .wires,.simple .chart:not(.tl-axis){display:none}
-.simple .tl .tl-axis{height:2px;background:var(--ink);margin:12px 0 0}
+/* Simple view: one calm page, numbered chapters with room between them */
+.still body{counter-reset:chap}
+.still .inner[data-label]{counter-increment:chap}
+.still .ch:has(.inner[data-label])>.stage{padding-block:clamp(96px,14vh,150px)}
+.still .ch:has(.inner[data-label])>.stage::before{content:"";position:absolute;top:0;left:50%;width:min(1080px,calc(100% - 32px));transform:translateX(-50%);border-top:1px dashed #dee2e6}
+.still .inner[data-label]::before{content:counter(chap,decimal-leading-zero) " \2014  " attr(data-label);display:block;margin:0 0 32px;font:500 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.still .ch.end .stage{padding-block:96px}
 .norough .sk[data-fill=blue]{background:#d0ebff}.norough .sk[data-fill=green]{background:#d3f9d8}.norough .sk[data-fill=yellow]{background:#fff3bf}.norough .sk[data-fill=violet]{background:#e5dbff}.norough .sk[data-fill=red]{background:#ffe3e3}
 @media(max-width:1100px){.dots{display:none}}
 @media(max-width:1240px){.pgrid>.pl,.pgrid>.pi{width:100%;max-width:640px;justify-self:center}.pgrid>.pi{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}.chart{height:112px}}
@@ -187,7 +192,8 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
   .agrid{gap:40px 10px}.agrid .spoke{padding:10px 4px}.agrid .spoke .t{font-size:17px}
   .kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kgrid .khub,.kgrid .kwide{grid-column:1/3}
   .pills{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:36px;gap:14px}
-  .prefs{margin-bottom:36px}.prefs p{font-size:14px;max-width:30ch}
+  .prefs{top:12px;font-size:12px}.prefs button{font-size:12px}
+  .still .ch:has(.inner[data-label])>.stage{padding-block:72px}.still .inner[data-label]::before{margin-bottom:24px}
 }
 </style>
 </head>
@@ -206,15 +212,12 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 </nav>
 
 <section class="ch hero flat" id="hi">
-  <div class="stage"><div class="inner board" id="b-hero">
+  <div class="stage">
     <div class="prefs" role="group" aria-labelledby="prefs-q">
-      <p id="prefs-q">Scrolling through this site takes a little time. Pick a view so I don't waste yours:</p>
-      <div class="opts">
-        <button type="button" data-mode="still" aria-pressed="false">Remove animation</button>
-        <button type="button" data-mode="simple" aria-pressed="false">Simpler, no animation</button>
-        <button type="button" data-mode="original" aria-pressed="false">Original</button>
-      </div>
+      <p id="prefs-q">Scrolling through this takes a little time. View as</p>
+      <div class="opts"><button type="button" data-mode="original" aria-pressed="false">Original</button><button type="button" data-mode="simple" aria-pressed="false">Simple</button></div>
     </div>
+    <div class="inner board" id="b-hero">
     <h1 class="sk role" id="h-role" data-s="1"><span class="t">Hi, I'm Onee, technical product manager at HeyGen.</span></h1>
     <nav class="pills" aria-label="Sections">
       <a class="sk" id="h-p1" data-fill="violet" data-s="2" href="#platform"><span class="t">Developer Platform</span></a>
@@ -226,7 +229,7 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 </section>
 
 <section class="ch" id="platform" data-steps="2">
-  <div class="stage"><div class="inner">
+  <div class="stage"><div class="inner" data-label="Developer platform">
     <h2 class="lede">Starting with the most recent: for the past 9 months, I've focused on rebuilding the whole developer experience at HeyGen, from the API, MCP and CLI to the model platform, distributors and go-to-market.</h2>
     <div class="board pgrid" id="b-plat">
       <div class="sk tl" id="p-tl" data-shape="none" data-s="1">
@@ -251,7 +254,7 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 </section>
 
 <section class="ch" id="layers" data-steps="1">
-  <div class="stage"><div class="inner">
+  <div class="stage"><div class="inner" data-label="Four layers">
     <h2 class="lede">I see the avatar industry in four layers. My focus moves between them based on demand, and over the past 6 months, alongside the developer platform, much of it went into models.</h2>
     <div class="board lgrid" id="b-layers">
       <div class="sk layer" id="l-1" data-fill="violet" data-s="1"><span class="n">1</span><span class="t">Application</span></div>
@@ -263,7 +266,7 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 </section>
 
 <section class="ch" id="models" data-steps="5">
-  <div class="stage"><div class="inner">
+  <div class="stage"><div class="inner" data-label="Models">
     <h2>The latest models we shipped at HeyGen</h2>
     <div class="board mgrid" id="b-models">
       <div class="stack" id="stack"></div>
@@ -273,7 +276,7 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 </section>
 
 <section class="ch" id="partners" data-steps="2">
-  <div class="stage"><div class="inner">
+  <div class="stage"><div class="inner" data-label="Distribution">
     <div class="board agrid" id="b-part">
       <div class="sk wide big" id="a-n" data-s="1"><span class="t">I owned taking HeyGen models out into the world, to maximize distribution</span></div>
       <div class="sk spoke" id="a-1" data-s="2" data-fill="blue"><span class="t">Resellers</span></div>
@@ -284,7 +287,7 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 </section>
 
 <section class="ch" id="research" data-steps="3">
-  <div class="stage"><div class="inner">
+  <div class="stage"><div class="inner" data-label="Research">
     <div class="board rgrid" id="b-res">
       <div class="sk hubr big" id="q-hub" data-s="1"><span class="t">I owned the external publication of HeyGen's research</span></div>
       <div class="sk art c1" id="q-1" data-fill="blue" data-s="2"><span class="t">Bringing Avatar IV to TPUs</span><span class="posts"><a href="https://www.heygen.com/research/heygen-x-google-cloud-bringing-avatar-iv-to-tpus">Published by HeyGen ↗</a><a href="https://developers.googleblog.com/en/heygen-x-google-cloud-bringing-avatar-iv-to-tpus/">Published by Google ↗</a></span></div>
@@ -299,7 +302,7 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 </section>
 
 <section class="ch" id="enterprise" data-steps="3">
-  <div class="stage"><div class="inner">
+  <div class="stage"><div class="inner" data-label="Enterprise">
     <div class="board kgrid" id="b-ent">
       <div class="sk khub big" id="k-hub" data-s="1"><span class="t">I owned the enterprise product at HeyGen</span></div>
       <div class="sk kf" id="k-1" data-fill="blue" data-s="2"><span class="t">Compliance</span></div>
@@ -312,7 +315,7 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 </section>
 
 <section class="ch" id="earlier" data-steps="4">
-  <div class="stage"><div class="inner">
+  <div class="stage"><div class="inner" data-label="Also at HeyGen">
     <h2>Also at HeyGen, I worked on</h2>
     <div class="board egrid" id="b-early">
       <div class="sk" id="e-2" data-fill="violet" data-s="1"><span class="t">AI Studio</span><span class="posts"><a href="https://x.com/HeyGen_Official/status/1930278567746654569">Launch post ↗</a><a href="https://x.com/HeyGen/status/1953821050321719300">My walkthrough ↗</a></span></div>
@@ -324,7 +327,7 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 </section>
 
 <section class="ch" id="before" data-steps="3">
-  <div class="stage"><div class="inner">
+  <div class="stage"><div class="inner" data-label="Before HeyGen">
     <h2>Before HeyGen</h2>
     <div class="board bgrid" id="b-before">
       <div class="sk" id="r-1" data-fill="red" data-s="1"><span class="t">Omnicart (acq.)</span><span class="d">Online ordering for US small businesses, built end to end. Acquired by Deliver Technologies.</span></div>
@@ -388,16 +391,17 @@ h2.lede{font-size:clamp(21px,2.3vw,28px);line-height:1.35;max-width:820px;margin
 
   const hasRough = typeof rough !== 'undefined';
   const reducedPref = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // view preference: 'still' (no animation), 'simple' (plain boxes, no animation) or 'original'; nothing is preselected
-  const MODES = ['still', 'simple', 'original'];
+  // view preference: 'original' (scroll-driven drawing) or 'simple' (everything shown at once, no animation); nothing is preselected
+  const MODES = ['original', 'simple'];
   let saved = null;
   try { saved = localStorage.getItem('view'); } catch (e) {}
+  if (saved === 'still') saved = 'simple';
   let mode = MODES.includes(saved) ? saved : 'original', sketch = hasRough;
   const still = () => reducedPref || mode !== 'original';
   function setMode(m, chosen) {
-    mode = m; sketch = hasRough && m !== 'simple';
-    const r = document.documentElement.classList;
-    r.toggle('still', m !== 'original'); r.toggle('simple', m === 'simple'); r.toggle('norough', !sketch);
+    mode = m;
+    document.documentElement.classList.toggle('still', m !== 'original');
+    if (!hasRough) document.documentElement.classList.add('norough');
     document.querySelectorAll('.prefs button').forEach(b => b.setAttribute('aria-pressed', String(chosen && b.dataset.mode === m)));
   }
   setMode(mode, MODES.includes(saved));
