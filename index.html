@@ -57,8 +57,8 @@ h2{font:700 clamp(30px,4vw,44px)/1.1 Kalam,cursive;margin:0 0 40px;text-wrap:bal
 .hero .inner{display:grid;justify-items:center}
 .role{padding:16px 28px}
 .role .t{font-size:clamp(22px,2.6vw,28px)}
-.ch.hero.flat .stage{min-height:76svh}
-.pills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;width:100%;max-width:960px;margin-top:64px}
+.ch.hero.flat .stage{min-height:100svh}
+.pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;width:100%;max-width:880px;margin-top:64px}
 .pills .sk{padding:12px 8px;display:grid;place-items:center;text-decoration:none;color:var(--ink);cursor:pointer}
 .pills .sk:hover .t,.pills .sk:focus-visible .t{color:var(--red)}
 .prev{margin-top:44px;max-width:620px}
@@ -157,7 +157,6 @@ h2{font:700 clamp(30px,4vw,44px)/1.1 Kalam,cursive;margin:0 0 40px;text-wrap:bal
   .rgrid{grid-template-columns:minmax(0,1fr);gap:14px}.rgrid .hubr,.rgrid .art,.rgrid .art.r3,.rgrid .more{grid-column:1;grid-row:auto}
   .agrid{gap:40px 10px}.agrid .spoke{padding:10px 4px}
   .kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kgrid .khub,.kgrid .kwide{grid-column:1/3}
-  .pills .sk:last-child{grid-column:1/3}
   .pills{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:36px;gap:14px}
 }
 </style>
@@ -166,9 +165,9 @@ h2{font:700 clamp(30px,4vw,44px)/1.1 Kalam,cursive;margin:0 0 40px;text-wrap:bal
 
 <nav class="dots" aria-label="Chapters">
   <a href="#hi"><span>Hello</span><i></i></a>
+  <a href="#platform"><span>Developer platform</span><i></i></a>
   <a href="#models"><span>Models</span><i></i></a>
   <a href="#research"><span>Research</span><i></i></a>
-  <a href="#platform"><span>Developer experience</span><i></i></a>
   <a href="#partners"><span>Distribution</span><i></i></a>
   <a href="#enterprise"><span>Enterprise</span><i></i></a>
   <a href="#earlier"><span>Also at HeyGen</span><i></i></a>
@@ -177,14 +176,33 @@ h2{font:700 clamp(30px,4vw,44px)/1.1 Kalam,cursive;margin:0 0 40px;text-wrap:bal
 
 <section class="ch hero flat" id="hi">
   <div class="stage"><div class="inner board" id="b-hero">
-    <h1 class="sk role" id="h-role" data-fill="yellow" data-s="1"><span class="t">Hi, I'm Onee, technical product manager at HeyGen.</span></h1>
+    <h1 class="sk role" id="h-role" data-s="1"><span class="t">Hi, I'm Onee, technical product manager at HeyGen.</span></h1>
     <nav class="pills" aria-label="Sections">
-      <a class="sk" id="h-p1" data-fill="blue" data-s="2" href="#models"><span class="t">Models</span></a>
-      <a class="sk" id="h-p2" data-fill="green" data-s="2" href="#research"><span class="t">/research</span></a>
-      <a class="sk" id="h-p3" data-fill="violet" data-s="2" href="#platform"><span class="t">API platform</span></a>
-      <a class="sk" id="h-p4" data-fill="red" data-s="2" href="#partners"><span class="t">Distribution</span></a>
-      <a class="sk" id="h-p5" data-fill="yellow" data-s="2" href="#enterprise"><span class="t">Enterprise</span></a>
+      <a class="sk" id="h-p1" data-fill="violet" data-s="2" href="#platform"><span class="t">Developer Platform</span></a>
+      <a class="sk" id="h-p2" data-fill="blue" data-s="2" href="#models"><span class="t">Model / Research</span></a>
+      <a class="sk" id="h-p3" data-fill="red" data-s="2" href="#partners"><span class="t">Distribution</span></a>
+      <a class="sk" id="h-p4" data-fill="yellow" data-s="2" href="#enterprise"><span class="t">Enterprise</span></a>
     </nav>
+  </div></div>
+</section>
+
+<section class="ch" id="platform" data-steps="2">
+  <div class="stage"><div class="inner">
+    <h2>Rebuilt the developer experience</h2>
+    <div class="board pgrid" id="b-plat">
+      <div class="pl">
+      <a class="sk lk" id="p-s1" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://platform.heygen.com/"><span class="t">platform.heygen.com ↗</span></a>
+      <a class="sk lk" id="p-s2" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://developers.heygen.com/"><span class="t">developers.heygen.com ↗</span></a>
+      <a class="sk lk" id="p-s3" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://developers.heygen.com/docs/mcp/overview"><span class="t">HeyGen MCP ↗</span></a>
+      <a class="sk lk" id="p-s4" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://developers.heygen.com/docs/cli"><span class="t">HeyGen CLI ↗</span></a>
+      </div>
+      <div class="pi">
+      <div class="sk imp" id="p-i1" data-fill="green" data-s="2" data-chart="hs" data-vals="1,1.04,1.1,1.2,1.38,1.7,2.3,3.3,5" data-ends="1x,5x" data-labels="Start,9 months later"><span class="t"><b>5x</b> API ARR</span><span class="d">in 9 months</span><div class="chart" aria-hidden="true"></div></div>
+      <div class="sk imp" id="p-i2" data-fill="green" data-s="2" data-chart="hs" data-vals="1,1.03,1.07,1.13,1.24,1.42,1.75,2.25,3" data-ends="1x,3x" data-labels="Before,After"><span class="t"><b>3x</b> active developers</span><span class="d">building on the API</span><div class="chart" aria-hidden="true"></div></div>
+      <div class="sk imp" id="p-i3" data-fill="green" data-s="2" data-chart="mig" data-from="inconsistent,|hard to scale" data-to="consistent,|documented,|future-proof"><span class="t"><b>50M+</b> requests a day migrated</span><span class="d">to v3 in 6 months, with no breaking changes</span><div class="chart" aria-hidden="true"></div></div>
+      <div class="sk imp" id="p-i4" data-fill="green" data-s="2" data-chart="hs" data-vals="0,0.02,0.05,0.09,0.15,0.24,0.38,0.62,1" data-ends="0,200k+" data-labels="Launch,Now"><span class="t"><b>0 → 200k+</b> MCP videos a week</span><span class="d">made through HeyGen MCP</span><div class="chart" aria-hidden="true"></div></div>
+      </div>
+    </div>
   </div></div>
 </section>
 
@@ -209,26 +227,6 @@ h2{font:700 clamp(30px,4vw,44px)/1.1 Kalam,cursive;margin:0 0 40px;text-wrap:bal
       <div class="sk art c2 r3" id="q-5" data-fill="green" data-s="3"><span class="t">HeyGen Avatar 6</span><span class="posts"><a href="https://www.heygen.com/research/avatar-6-model">Published by HeyGen ↗</a></span></div>
       <div class="sk art c3 r3" id="q-6" data-fill="green" data-s="3"><span class="t">How a video company built the #1 voice model</span><span class="posts"><a href="https://www.heygen.com/research/how-a-video-company-built-the-no-1-voice-model">Published by HeyGen ↗</a></span></div>
       <a class="sk more" id="q-more" data-fill="blue" data-s="3" href="https://www.heygen.com/research"><span class="d">More on</span><span class="t">heygen.com/research ↗</span></a>
-    </div>
-  </div></div>
-</section>
-
-<section class="ch" id="platform" data-steps="2">
-  <div class="stage"><div class="inner">
-    <h2>Rebuilt the developer experience</h2>
-    <div class="board pgrid" id="b-plat">
-      <div class="pl">
-      <a class="sk lk" id="p-s1" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://platform.heygen.com/"><span class="t">platform.heygen.com ↗</span></a>
-      <a class="sk lk" id="p-s2" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://developers.heygen.com/"><span class="t">developers.heygen.com ↗</span></a>
-      <a class="sk lk" id="p-s3" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://developers.heygen.com/docs/mcp/overview"><span class="t">HeyGen MCP ↗</span></a>
-      <a class="sk lk" id="p-s4" data-fill="blue" data-s="1" data-u="2" data-keep="1" href="https://developers.heygen.com/docs/cli"><span class="t">HeyGen CLI ↗</span></a>
-      </div>
-      <div class="pi">
-      <div class="sk imp" id="p-i1" data-fill="green" data-s="2" data-chart="hs" data-vals="1,1.04,1.1,1.2,1.38,1.7,2.3,3.3,5" data-ends="1x,5x" data-labels="Start,9 months later"><span class="t"><b>5x</b> API ARR</span><span class="d">in 9 months</span><div class="chart" aria-hidden="true"></div></div>
-      <div class="sk imp" id="p-i2" data-fill="green" data-s="2" data-chart="hs" data-vals="1,1.03,1.07,1.13,1.24,1.42,1.75,2.25,3" data-ends="1x,3x" data-labels="Before,After"><span class="t"><b>3x</b> active developers</span><span class="d">building on the API</span><div class="chart" aria-hidden="true"></div></div>
-      <div class="sk imp" id="p-i3" data-fill="green" data-s="2" data-chart="mig" data-from="inconsistent,|hard to scale" data-to="consistent,|documented,|future-proof"><span class="t"><b>50M+</b> requests a day migrated</span><span class="d">to v3 in 6 months, with no breaking changes</span><div class="chart" aria-hidden="true"></div></div>
-      <div class="sk imp" id="p-i4" data-fill="green" data-s="2" data-chart="hs" data-vals="0,0.02,0.05,0.09,0.15,0.24,0.38,0.62,1" data-ends="0,200k+" data-labels="Launch,Now"><span class="t"><b>0 → 200k+</b> MCP videos a week</span><span class="d">made through HeyGen MCP</span><div class="chart" aria-hidden="true"></div></div>
-      </div>
     </div>
   </div></div>
 </section>
@@ -320,7 +318,7 @@ h2{font:700 clamp(30px,4vw,44px)/1.1 Kalam,cursive;margin:0 0 40px;text-wrap:bal
 
   // wires: [from, to, step, until (0 = never), {label, wide, m}]
   const WIRES = {
-    'b-hero': [1,2,3,4,5].map(i => ['h-role', `h-p${i}`, 2, 0, {wide:true}]),
+    'b-hero': [1,2,3,4].map(i => ['h-role', `h-p${i}`, 2, 0, {wide:true}]),
     'b-models': MODELS.map(m => [`c-${m.k}`, `n-${m.k}`, 1, 0, {m:m.k, wide:true}]),
     'b-plat': [],
     'b-res': [['q-hub','q-1',2,0,{wide:true}],['q-hub','q-2',2,0,{wide:true}],['q-hub','q-3',2,0,{wide:true}]],
