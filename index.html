@@ -187,12 +187,6 @@ h2{max-width:820px;margin:0 auto 40px}
 .end .links a{padding:10px 0}
 .end small{display:block;color:var(--faint);font-size:13px;margin-top:40px}
 
-.dots{position:fixed;right:20px;top:50%;transform:translateY(-50%);display:grid;gap:2px;z-index:9}
-.dots a{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:30px;text-decoration:none;color:var(--soft);font-size:13px}
-.dots span{opacity:0;transition:opacity .2s;background:#fff;padding:0 4px}
-.dots a:hover span,.dots a:focus-visible span{opacity:1}
-.dots i{width:10px;height:10px;border:1.5px solid var(--ink);border-radius:50%;flex:none}
-.dots a.act i{background:var(--ink)}
 
 .norough .sk{border:1.5px solid var(--ink);border-radius:12px;margin:2px}
 .norough .sk.tl,.norough .sk[data-shape=none]{border:0;margin:0}
@@ -228,7 +222,6 @@ h2{max-width:820px;margin:0 auto 40px}
 .zoom .pct{min-width:56px}
 .simple .hint{display:block;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9;margin:0;padding:2px 10px;background:#fff;border-radius:10px;font:400 15px Kalam,cursive;color:#adb5bd;pointer-events:none;white-space:nowrap}
 .norough .sk[data-fill=blue]{background:#d0ebff}.norough .sk[data-fill=green]{background:#d3f9d8}.norough .sk[data-fill=yellow]{background:#fff3bf}.norough .sk[data-fill=violet]{background:#e5dbff}.norough .sk[data-fill=red]{background:#ffe3e3}
-@media(max-width:1100px){.dots{display:none}}
 @media(max-width:1240px){.pgrid>.pl,.pgrid>.pi{width:100%;max-width:640px;justify-self:center}.pgrid>.pi{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}.chart{height:112px}}
 @media(max-width:760px){
   .mgrid{grid-template-columns:minmax(0,1fr);gap:22px}
@@ -249,23 +242,11 @@ h2{max-width:820px;margin:0 auto 40px}
 </head>
 <body>
 
-<nav class="dots" aria-label="Chapters">
-  <a href="#hi"><span>Hello</span><i></i></a>
-  <a href="#platform"><span>Developer platform</span><i></i></a>
-  <a href="#layers"><span>Four layers</span><i></i></a>
-  <a href="#models"><span>Models</span><i></i></a>
-  <a href="#partners"><span>Distribution</span><i></i></a>
-  <a href="#research"><span>Research</span><i></i></a>
-  <a href="#enterprise"><span>Enterprise</span><i></i></a>
-  <a href="#earlier"><span>Also at HeyGen</span><i></i></a>
-  <a href="#before"><span>Before HeyGen</span><i></i></a>
-</nav>
-
 <div class="prefs">
-    <p id="prefs-q">Scrolling through this might take some time. To save yours, switch to Simple.</p>
+    <p id="prefs-q">Scrolling through this might take some time. To save yours, switch to Canvas.</p>
     <div class="tog" role="radiogroup" aria-labelledby="prefs-q" data-mode="original">
-      <button type="button" role="radio" data-mode="original" aria-checked="true">Original</button>
-      <button type="button" role="radio" data-mode="simple" aria-checked="false">Simple</button>
+      <button type="button" role="radio" data-mode="original" aria-checked="true">Scroll</button>
+      <button type="button" role="radio" data-mode="simple" aria-checked="false">Canvas</button>
     </div>
   </div>
 
@@ -701,15 +682,18 @@ h2{max-width:820px;margin:0 auto 40px}
     return Math.min(n, 1 + Math.floor(p * n));
   };
   const steps = new Map();
-  const dots = [...document.querySelectorAll('.dots a')];
   function update() {
     chapters.forEach(ch => { const s = stepOf(ch); steps.set(ch, s); apply(ch.querySelector('.board'), s); });
-    let act = 0;
-    if (simple()) {
-      let best = Infinity;
-      dots.forEach((a, i) => { const r = document.querySelector(a.getAttribute('href')).getBoundingClientRect(); const d = Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); if (d < best) { best = d; act = i; } });
-    } else dots.forEach((a, i) => { const t = document.querySelector(a.getAttribute('href')); if (t && t.getBoundingClientRect().top < innerHeight * .5) act = i; });
-    dots.forEach((a, i) => a.classList.toggle('act', i === act));
+  }
+  // the section you are on: nearest the middle of the screen on the canvas, the last one scrolled past half way otherwise
+  function current() {
+    let at = secs[0], best = Infinity;
+    secs.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (simple()) { const d = Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); if (d < best) { best = d; at = el; } }
+      else if (r.top < innerHeight * .5) at = el;
+    });
+    return at;
   }
 
   function reveal(board, max) {
@@ -795,7 +779,7 @@ h2{max-width:820px;margin:0 auto 40px}
     if (z === 'in') zoomAt(cx, cy, 1.25); else if (z === 'out') zoomAt(cx, cy, .8);
     else if (z === 'reset') zoomAt(cx, cy, 1 / view.k); else if (z === 'all') fitAll();
   });
-  // section links (the hero pills and the dots) open that section on the canvas instead of scrolling
+  // section links (the hero pills) open that section on the canvas instead of scrolling
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (!a || !simple()) return;
@@ -825,8 +809,7 @@ h2{max-width:820px;margin:0 auto 40px}
     const b = e.target.closest('button[data-mode]');
     if (!b) return;
     try { localStorage.setItem('view', b.dataset.mode); } catch (err) {}
-    update();
-    const reading = secs[Math.max(0, dots.findIndex(a => a.classList.contains('act')))];
+    const reading = current();
     const was = simple();
     setMode(b.dataset.mode);
     if (simple() && !was) placed = true;
